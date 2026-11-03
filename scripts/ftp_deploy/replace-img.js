@@ -73,7 +73,13 @@ files.forEach(file => {
   // -------------------------
   content = content.replace(
     /srcset=(["'])([^"']+)\1/gi,
-    (match, quote, srcset) => {
+    (match, quote, srcset, offset, whole) => {
+      // no-cdn on the enclosing tag
+      const tagStart = whole.lastIndexOf("<", offset);
+      const tagEnd = whole.indexOf(">", offset);
+      const tag = whole.slice(tagStart, tagEnd === -1 ? undefined : tagEnd);
+      if (tagStart !== -1 && /\bno-cdn\b/i.test(tag)) return match;
+
       const updated = srcset
         .split(",")
         .map(entry => {
